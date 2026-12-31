@@ -35,3 +35,6 @@ Apache-2.0 開源。主項目：https://github.com/lcyeric123/VoiceBridge
 ## 密碼變數
 Workers 項目 → Settings → Variables and Secrets → Add variable：
 名稱 `PASSWORD`，值自己定一個密碼。登錄只用密碼，唔需要用戶名稱。
+
+## 筆記本上傳成品去 Cloudflare
+筆記本跑完將成品 POST 去 Workers `/api/upload-result`（帶密碼），Workers 存入 D1 `voicebridge`（變數 `DB`）任務記錄，界面任務列表顯示下載。

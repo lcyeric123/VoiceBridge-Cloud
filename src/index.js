@@ -24,5 +24,10 @@ export default { async fetch(req, env) {
     const ok = r.ok && !t.includes('"isError":true') && !t.includes("error_message");
     return Response.json({ok,error:ok?"":t.slice(0,300)});
   }
+  if (u.pathname === "/api/upload-result" && req.method === "POST") {
+    const d = await req.json().catch(()=>({}));
+    if (env.DB) { await env.DB.prepare("CREATE TABLE IF NOT EXISTS tasks (id INTEGER PRIMARY KEY, url TEXT, result TEXT, time TEXT)").run(); await env.DB.prepare("INSERT INTO tasks (url,result,time) VALUES (?,?,?)").bind(d.url||"",d.result||"",new Date().toISOString()).run(); }
+    return Response.json({ok:true,stored:!!env.DB});
+  }
   return new Response("Not found", {status:404});
 }};

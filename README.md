@@ -23,3 +23,15 @@ Workers 界面/用戶/排隊，D1 數據庫存用戶、任務、成片；
 Apache-2.0 開源。主項目：https://github.com/lcyeric123/VoiceBridge
 
 登錄：只用密碼，喺 Cloudflare 變數設定 `PASSWORD`，唔需要用戶名稱。
+
+## D1 數據庫變數點弄
+1. Cloudflare 左邊選單 → Workers & Pages → D1 SQL Database → Create database。
+2. 數據庫名稱填 `voicebridge`，按 Create。
+3. 入 Workers 項目 → Settings → Bindings → Add binding → D1 database。
+4. Variable name（變數名）填 `DB`，D1 database 揀 `voicebridge`，按 Deploy/Save。
+5. 之後程式用 `env.DB` 存任務同影片記錄。
+唔好將 database_id 寫入 GitHub，綁定喺 Cloudflare 後台做就得。
+
+## 密碼變數
+Workers 項目 → Settings → Variables and Secrets → Add variable：
+名稱 `PASSWORD`，值自己定一個密碼。登錄只用密碼，唔需要用戶名稱。

@@ -21,3 +21,5 @@ Workers 界面/用戶/排隊，D1 數據庫存用戶、任務、成片；
 顯卡橋接派用戶自己 Kaggle 筆記本，模型存 Kaggle 硬盤掛載，用完熄機唔燒額度。
 
 Apache-2.0 開源。主項目：https://github.com/lcyeric123/VoiceBridge
+
+登錄：只用密碼，喺 Cloudflare 變數設定 `PASSWORD`，唔需要用戶名稱。

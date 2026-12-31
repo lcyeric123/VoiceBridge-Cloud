@@ -14,15 +14,16 @@ export default { async fetch(req, env) {
   if (u.pathname === "/new") return page(`<h1>新任務</h1><label>影片鏈接<input id="url" placeholder="粘貼 YouTube 鏈接"></label><details><summary>進階</summary><label>翻譯路線<select><option>英文 → 普通話</option><option>英文 → 粵語</option><option>普通話 → 粵語</option><option>粵語 → 普通話</option></select></label><label>畫質<select><option>1080P</option><option>720P</option></select></label><label>顯卡數量<input type="number" min="1" max="8" value="2"></label><label><input type="checkbox" checked style="width:auto"> 開啓動畫</label><br><label><input type="checkbox" checked style="width:auto"> 水印</label><br><label><input type="checkbox" checked style="width:auto"> 唱歌保留原唱</label></details><br><button onclick="const u=document.getElementById('url').value.trim();if(!u){alert('請粘貼鏈接');return}const t=JSON.parse(localStorage.vb_tasks||'[]');t.unshift({url:u,status:'已新增，等待運行',time:new Date().toLocaleString()});localStorage.vb_tasks=JSON.stringify(t);location='/home'">開始</button>`);
   if (u.pathname === "/settings") return page(`<h1>設定</h1><p>密碼喺 Cloudflare 變數 PASSWORD 設定。</p><button onclick="localStorage.removeItem('vb_setup_done');location='/'">重新設置</button> <button onclick="location='/home'">返回</button>`);
   if (u.pathname === "/api/install-notebook" && req.method === "POST") {
-    const {token} = await req.json().catch(()=>({}));
+    let {token} = await req.json().catch(()=>({})); token=(token||"").trim();
     if (!token) return Response.json({ok:false,error:"未填 Kaggle API Token"});
     const code = "CONFIG={'url':'','route':'en-zh','quality':1080,'gpus':2,'opening_animation':True,'watermark':True,'background_volume':0.7,'keep_singing':True,'voice_library':'','output':'dub','notify':True}\nprint('VoiceBridge notebook ready',CONFIG)";
     // Kaggle 官方文檔: MCP https://www.kaggle.com/mcp, Bearer KGAT token,
     // tools/call save_notebook = 新建/更改筆記本並由頭運行到尾 (snake_case 欄位)
-    const r = await fetch("https://www.kaggle.com/mcp", {method:"POST", headers:{authorization:"Bearer "+token,"content-type":"application/json",accept:"application/json, text/event-stream"}, body:JSON.stringify({jsonrpc:"2.0",id:1,method:"tools/call",params:{name:"save_notebook",arguments:{slug:"yuilau/voicebridge",new_title:"voicebridge",text:code,language:"python",kernel_type:"script",is_private:true,enable_gpu:true,enable_internet:true,dataset_data_sources:[],competition_data_sources:[],kernel_data_sources:[],category_ids:[]}}})});
+    const init=await fetch("https://www.kaggle.com/mcp",{method:"POST",headers:{authorization:"Bearer "+token,"content-type":"application/json",accept:"application/json, text/event-stream"},body:JSON.stringify({jsonrpc:"2.0",id:0,method:"initialize",params:{protocolVersion:"2025-03-26",capabilities:{},clientInfo:{name:"voicebridge",version:"1"}}})}); const sid=init.headers.get("mcp-session-id")||"";
+    const r = await fetch("https://www.kaggle.com/mcp", {method:"POST", headers:{authorization:"Bearer "+token,"content-type":"application/json",accept:"application/json, text/event-stream","mcp-session-id":sid}, body:JSON.stringify({jsonrpc:"2.0",id:1,method:"tools/call",params:{name:"save_notebook",arguments:{request:{newTitle:"voicebridge-cloud",text:code,language:"python",kernelType:"script",isPrivate:true}}}})});
     const t = await r.text();
     const ok = r.ok && !t.includes('"isError":true') && !t.includes("error_message");
-    return Response.json({ok,error:ok?"":t.slice(0,300)});
+    return Response.json({ok,error:ok?"":("init_status="+init.status+" sid="+(sid?"yes":"no")+" "+t.slice(0,300))});
   }
   if (u.pathname === "/api/upload-result" && req.method === "POST") {
     const d = await req.json().catch(()=>({}));

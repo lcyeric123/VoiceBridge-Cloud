@@ -1,5 +1,7 @@
 # 聲音之橋 VoiceBridge Cloud
 
+![VoiceBridge logo](https://share.leleai.bond/f/JQ8VGAN6)
+
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/lcyeric123/VoiceBridge-Cloud)
 
 開源配音翻譯工具雲端版：貼上影片鏈接，用你自己 Kaggle 顯卡橋接，

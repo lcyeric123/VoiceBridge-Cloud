@@ -1,7 +1,21 @@
-# VoiceBridge Cloud（聲音之橋雲端版）
-Notebook 名：voicebridge（英文）
-部署：Cloudflare Workers 新增 → 連接 GitHub → 選擇 VoiceBridge 項目 → 確認。
-配置：wrangler.toml 綁 D1（用戶/任務）、KV（設定/成片索引）；用戶 Kaggle token 存 D1 加密欄位。
+# 聲音之橋 VoiceBridge Cloud
 
-影片儲存：先讓用戶建立 Cloudflare 數據庫（D1），再綁定數據庫到 Workers，
-任務同成片記錄存入數據庫。部署時 wrangler.toml 填 database_id。
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/lcyeric123/VoiceBridge-Cloud)
+
+開源配音翻譯工具雲端版：貼上影片鏈接，用你自己 Kaggle 顯卡橋接，
+全自動下載、拆音、STT、分講者、翻譯、原聲克隆配音、合成。
+
+## 部署
+1. Cloudflare 新增 Workers，連接 GitHub，選擇本項目，確認。
+2. 建立 Cloudflare 數據庫（D1），綁定到 Workers，影片同任務存入數據庫。
+3. 首次使用：歡迎 → 用戶協議 → 綁定 Kaggle API → 安裝筆記本 `voicebridge` → 完成。
+
+## 主界面
+左上角 logo、設定、任務列表、右下角橙色加號生成新任務；
+進階選項：翻譯路線、畫質 1080/720、顯卡數量、開啓動畫、水印、唱歌保留原唱。
+
+## 架構
+Workers 界面/用戶/排隊，D1 數據庫存用戶、任務、成片；
+顯卡橋接派用戶自己 Kaggle 筆記本，模型存 Kaggle 硬盤掛載，用完熄機唔燒額度。
+
+Apache-2.0 開源。主項目：https://github.com/lcyeric123/VoiceBridge

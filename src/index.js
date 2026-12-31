@@ -17,9 +17,12 @@ export default { async fetch(req, env) {
     const {token} = await req.json().catch(()=>({}));
     if (!token) return Response.json({ok:false,error:"未填 Kaggle API Token"});
     const code = "CONFIG={'url':'','route':'en-zh','quality':1080,'gpus':2,'opening_animation':True,'watermark':True,'background_volume':0.7,'keep_singing':True,'voice_library':'','output':'dub','notify':True}\nprint('VoiceBridge notebook ready',CONFIG)";
-    const r = await fetch("https://www.kaggle.com/api/i/kernels.SaveKernel", {method:"POST", headers:{authorization:"Bearer "+token,"content-type":"application/json"}, body:JSON.stringify({newTitle:"voicebridge",text:code,language:"python",kernelType:"script",isPrivate:true,enableGpu:true,enableInternet:true,datasetDataSources:[],competitionDataSources:[],kernelDataSources:[],categoryIds:[],machineShape:"NvidiaTeslaT4"})});
+    // Kaggle 官方文檔: MCP https://www.kaggle.com/mcp, Bearer KGAT token,
+    // tools/call save_notebook = 新建/更改筆記本並由頭運行到尾 (snake_case 欄位)
+    const r = await fetch("https://www.kaggle.com/mcp", {method:"POST", headers:{authorization:"Bearer "+token,"content-type":"application/json",accept:"application/json, text/event-stream"}, body:JSON.stringify({jsonrpc:"2.0",id:1,method:"tools/call",params:{name:"save_notebook",arguments:{new_title:"voicebridge",text:code,language:"python",kernel_type:"script",is_private:true,enable_gpu:true,enable_internet:true,dataset_data_sources:[],competition_data_sources:[],kernel_data_sources:[],category_ids:[]}}})});
     const t = await r.text();
-    return Response.json({ok:r.ok,error:r.ok?"":t.slice(0,300)});
+    const ok = r.ok && !t.includes('"isError":true') && !t.includes("error_message");
+    return Response.json({ok,error:ok?"":t.slice(0,300)});
   }
   return new Response("Not found", {status:404});
 }};
